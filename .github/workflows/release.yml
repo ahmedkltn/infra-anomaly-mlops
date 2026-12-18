@@ -25,13 +25,13 @@ jobs:
     environment: candidate-validation
     runs-on: [self-hosted, candidate-validation]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - run: bash scripts/trusted_gate.sh check
         env:
           MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
           MLFLOW_TRACKING_TOKEN: ${{ secrets.MLFLOW_TRACKING_TOKEN }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with: {name: candidate-validation, path: 'reports/check.json'}
   promote:
@@ -40,7 +40,7 @@ jobs:
     environment: production
     runs-on: [self-hosted, candidate-release]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {persist-credentials: false}
       - run: bash scripts/trusted_gate.sh deploy
         env:
@@ -49,6 +49,6 @@ jobs:
           PIPELINE_WORKSPACE: ${{ vars.PIPELINE_WORKSPACE }}
           SERVING_ROOT: ${{ vars.SERVING_ROOT }}
           SERVING_API: ${{ vars.SERVING_API }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with: {name: promotion, path: 'reports/deploy.json'}
