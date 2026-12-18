@@ -1,10 +1,22 @@
 name: Offline checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      evidence:
+        description: Upload disposable evidence artifacts
+        type: boolean
+        default: true
 permissions:
   contents: read
+concurrency:
+  group: offline-checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +36,7 @@ jobs:
           jq '{accepted, failures}' "$decision" >> "$GITHUB_STEP_SUMMARY"
       - run: bash scripts/image_smoke.sh
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.evidence) }}
         with:
           name: offline-evidence
           path: reports/

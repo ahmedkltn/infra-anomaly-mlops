@@ -273,6 +273,20 @@ Alert rules live in `prometheus/alert.rules.yml` and are evaluated by Prometheus
 - **The flag keeps the latest verdict.** If `monitor.py` stops while `anomaly_flag` is 1, it stays at 1 until the next prediction; `NoPredictionsReceived` exists to catch this.
 - **Single-node lab.** Two VMs on one laptop, not a production environment.
 
+## GitHub Actions and protected promotion
+
+The **Offline checks** workflow runs on pushes, pull requests and manual dispatch. It is a public-safe CI run: it uses fixtures and disposable images, uploads no credentials and never promotes a model.
+
+The **Trusted candidate** workflow validates and optionally promotes an exact MLflow registry version on matching self-hosted runners. It uses `candidate-validation` and `production` GitHub environments; see `docs/github-promotion.md` for environment variables, runner labels, approval sequence and rollback.
+
+Before registering a trusted runner, run:
+
+```bash
+bash scripts/check_trusted_runner.sh
+```
+
+The check is local and read-only. It validates tools and required MLflow configuration, but never reads model secrets or deploys an artifact.
+
 ## Roadmap
 
 - [x] VMs as code, monitoring stack, data export
